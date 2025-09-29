@@ -1,0 +1,45 @@
+name: 'CODY - AI Code Review Bot'
+description: 'Automated code review using custom rules and LLM integration for TypeScript/JavaScript projects'
+author: 'CODY Team'
+branding:
+  icon: 'code'
+  color: 'blue'
+
+inputs:
+  github-token:
+    description: 'GitHub token for accessing repository and posting comments'
+    required: true
+    default: ${{ github.token }}
+
+  llm-api-key:
+    description: 'API key for LLM service (OpenAI or compatible)'
+    required: true
+
+  llm-base-url:
+    description: 'Base URL for LLM API'
+    required: false
+    default: 'https://api.openai.com/v1'
+
+  llm-model:
+    description: 'LLM model to use for code review'
+    required: false
+    default: 'gpt-3.5-turbo'
+
+  rules-config:
+    description: 'JSON string of rules configuration (optional)'
+    required: false
+    default: '{}'
+
+  file-patterns:
+    description: 'File patterns to review (comma-separated)'
+    required: false
+    default: '**/*.ts,**/*.tsx,**/*.js,**/*.jsx'
+
+  exclude-patterns:
+    description: 'File patterns to exclude (comma-separated)'
+    required: false
+    default: 'node_modules/**,**/*.test.*,**/*.spec.*'
+
+runs:
+  using: 'node20'
+  main: 'dist/action.js'

@@ -1,0 +1,136 @@
+[
+  {
+    "id": "prefer-obj-1",
+    "name": "Function with simple equality check - SMS/Phone icons",
+    "description": "Function that returns different React components based on string equality",
+    "input": {
+      "code": "const getCampaignIcon = (type: string) => {\n  return type === 'SMS' ? <MessageSquare className='h-4 w-4' /> : <Phone className='h-4 w-4' />;\n};\n\n// Usage\nconst icon = getCampaignIcon(type);",
+      "filename": "campaign-utils.tsx",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": true,
+      "violationType": "prefer-object-literals",
+      "suggestions": [
+        "Use object literals with a default key instead of functions",
+        "CAMPAIGN_ICON_BY_TYPE",
+        "object literal"
+      ]
+    }
+  },
+  {
+    "id": "prefer-obj-2",
+    "name": "Switch statement for status colors",
+    "description": "Switch statement that returns CSS classes based on status",
+    "input": {
+      "code": "const getStatusColor = (status: string) => {\n  switch (status.toLowerCase()) {\n    case 'active':\n      return 'bg-green-100 text-green-800';\n    case 'completed':\n      return 'bg-gray-100 text-gray-800';\n    case 'paused':\n      return 'bg-yellow-100 text-yellow-800';\n    default:\n      return 'bg-gray-100 text-gray-800';\n  }\n};",
+      "filename": "status-utils.ts",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": true,
+      "violationType": "prefer-object-literals",
+      "suggestions": [
+        "Use object literals with a default key",
+        "COLOR_BY_STATUS",
+        "switch statement"
+      ]
+    }
+  },
+  {
+    "id": "prefer-obj-3",
+    "name": "Correct object literal implementation",
+    "description": "Already using object literal pattern correctly",
+    "input": {
+      "code": "const CAMPAIGN_ICON_BY_TYPE = {\n  SMS: <MessageSquare className='h-4 w-4' />,\n  default: <Phone className='h-4 w-4' />,\n} as const;\n\n// Usage\nconst icon = CAMPAIGN_ICON_BY_TYPE[type] || CAMPAIGN_ICON_BY_TYPE.default;",
+      "filename": "campaign-components.tsx",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": false
+    }
+  },
+  {
+    "id": "prefer-obj-4",
+    "name": "Complex function - should not trigger",
+    "description": "Function with complex logic that requires computation",
+    "input": {
+      "code": "const calculateDiscount = (user: User, product: Product) => {\n  if (user.isPremium && product.category === 'electronics') {\n    return Math.min(product.price * 0.2, 100);\n  }\n  if (user.orders.length > 10) {\n    return product.price * 0.1;\n  }\n  return 0;\n};",
+      "filename": "pricing-utils.ts",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": false
+    }
+  },
+  {
+    "id": "prefer-obj-5",
+    "name": "Function with get* naming pattern",
+    "description": "Function named with get* that performs simple value lookup",
+    "input": {
+      "code": "const getButtonVariant = (type: string) => {\n  if (type === 'primary') return 'default';\n  if (type === 'secondary') return 'outline';\n  if (type === 'danger') return 'destructive';\n  return 'default';\n};",
+      "filename": "button-utils.ts",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": true,
+      "violationType": "prefer-object-literals",
+      "suggestions": [
+        "object literal",
+        "get*",
+        "simple value lookup"
+      ]
+    }
+  },
+  {
+    "id": "prefer-obj-6",
+    "name": "Ternary operator with simple mapping",
+    "description": "Ternary operator used for simple value mapping",
+    "input": {
+      "code": "const getThemeIcon = (theme: string) => {\n  return theme === 'dark' ? '🌙' : '☀️';\n};",
+      "filename": "theme-utils.ts",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": true,
+      "violationType": "prefer-object-literals",
+      "suggestions": [
+        "ternary operator",
+        "object literal",
+        "simple value mapping"
+      ]
+    }
+  },
+  {
+    "id": "prefer-obj-7",
+    "name": "Correct switch statement with complex logic",
+    "description": "Switch statement that includes computation, should not trigger",
+    "input": {
+      "code": "const processOrderStatus = (status: string, timestamp: number) => {\n  switch (status) {\n    case 'pending':\n      return { message: 'Processing...', eta: Date.now() + 3600000 };\n    case 'shipped':\n      const daysInTransit = Math.floor((Date.now() - timestamp) / 86400000);\n      return { message: `Shipped ${daysInTransit} days ago`, eta: timestamp + 604800000 };\n    case 'delivered':\n      return { message: 'Delivered', eta: timestamp };\n    default:\n      return { message: 'Unknown status', eta: null };\n  }\n};",
+      "filename": "order-utils.ts",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": false
+    }
+  },
+  {
+    "id": "prefer-obj-8",
+    "name": "API response mapping function",
+    "description": "Function that maps API response types to display values",
+    "input": {
+      "code": "const mapResponseType = (responseType: string) => {\n  switch (responseType) {\n    case 'SUCCESS':\n      return 'success';\n    case 'ERROR':\n      return 'error';\n    case 'WARNING':\n      return 'warning';\n    case 'INFO':\n      return 'info';\n    default:\n      return 'default';\n  }\n};",
+      "filename": "api-utils.ts",
+      "language": "typescript"
+    },
+    "expected": {
+      "hasViolations": true,
+      "violationType": "prefer-object-literals",
+      "suggestions": [
+        "switch statement",
+        "object literal",
+        "static values"
+      ]
+    }
+  }
+]

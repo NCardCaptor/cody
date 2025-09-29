@@ -1,0 +1,122 @@
+name: Rule Tests
+
+on:
+  push:
+    branches: [ main ]
+    paths: ['src/rules/**', 'tests/rules/**']
+  pull_request:
+    branches: [ main ]
+    paths: ['src/rules/**', 'tests/rules/**']
+
+jobs:
+  test-rules:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18, 20]
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run TypeScript compilation
+      run: npm run type-check
+
+    - name: Run rule tests
+      run: npm run test:rules
+
+    - name: Run rule tests with coverage
+      if: matrix.node-version == '20'
+      run: npm run test:coverage
+
+    - name: Upload coverage reports
+      if: matrix.node-version == '20'
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage/lcov.info
+        flags: rules
+        name: rule-coverage
+
+  test-registry:
+    runs-on: ubuntu-latest
+    needs: test-rules
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Test rule registry integration
+      run: |
+        echo "🔍 Testing rule registry with all rules..."
+        npx ts-node -e "
+          import { RuleRegistry } from './src/rules/registry/rule-registry';
+
+          const registry = RuleRegistry.getInstance();
+          const rules = registry.getAllRules();
+
+          console.log(\`Found \${rules.length} registered rules:\`);
+          rules.forEach(rule => {
+            console.log(\`  - \${rule.name} (\${rule.category}, \${rule.severity})\`);
+          });
+
+          console.log('\n🧪 Testing rule execution...');
+          const testCode = \`
+            const getColor = (status) => {
+              switch (status) {
+                case 'active': return 'green';
+                case 'inactive': return 'red';
+                default: return 'gray';
+              }
+            };
+          \`;
+
+          const result = registry.runRules(testCode, 'test.js');
+          console.log(\`Result: \${result.violations.length} violations found\`);
+
+          if (result.violations.length > 0) {
+            console.log('Sample violation:', result.violations[0]);
+          }
+
+          console.log('✅ Rule registry test completed successfully');
+        "
+
+    - name: Validate rule configurations
+      run: |
+        echo "🔧 Testing rule configuration overrides..."
+        npx ts-node -e "
+          import { RuleRegistry } from './src/rules/registry/rule-registry';
+
+          const registry = RuleRegistry.getInstance();
+
+          const testCode = \`const getIcon = (type) => type === 'email' ? 'email' : 'default';\`;
+
+          // Test with rule disabled
+          const disabledConfig = { 'prefer-object-literals': { enabled: false } };
+          const disabledResult = registry.runRules(testCode, 'test.js', disabledConfig);
+          console.log(\`With rule disabled: \${disabledResult.violations.length} violations\`);
+
+          // Test with severity override
+          const errorConfig = { 'prefer-object-literals': { enabled: true, severity: 'error' } };
+          const errorResult = registry.runRules(testCode, 'test.js', errorConfig);
+          console.log(\`With error severity: \${errorResult.violations.length} violations at \${errorResult.violations[0]?.severity} level\`);
+
+          console.log('✅ Rule configuration test completed successfully');
+        "

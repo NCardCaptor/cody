@@ -1,0 +1,49 @@
+{
+  "name": "github-code-review-bot",
+  "version": "1.0.0",
+  "description": "GitHub bot for performing code reviews using LLM and custom rules",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "build:action": "tsc && cp src/action.ts dist/ && node -e \"require('fs').writeFileSync('dist/action.js', '#!/usr/bin/env node\\n' + require('fs').readFileSync('dist/action.js'))\"",
+    "start": "node dist/index.js",
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "test": "jest",
+    "test:rules": "jest tests/rules",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "type-check": "tsc --noEmit",
+    "eval": "npx ts-node evals/runner.ts evals/datasets/prefer-object-literals.json",
+    "eval:benchmark": "npx ts-node evals/runner.ts evals/datasets/prefer-object-literals.json evals/results/benchmark-$(date +%s).json"
+  },
+  "dependencies": {
+    "@actions/core": "^1.10.1",
+    "@actions/github": "^6.0.0",
+    "@babel/parser": "^7.23.0",
+    "@babel/traverse": "^7.23.0",
+    "@babel/types": "^7.23.0",
+    "@octokit/rest": "^20.0.2",
+    "@octokit/webhooks": "^12.0.10",
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "@types/babel__traverse": "^7.20.4",
+    "@types/express": "^4.17.21",
+    "@types/jest": "^29.5.8",
+    "@types/node": "^20.10.0",
+    "jest": "^29.7.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.3.2"
+  },
+  "keywords": [
+    "github",
+    "bot",
+    "code-review",
+    "llm",
+    "automation"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

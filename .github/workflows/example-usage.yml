@@ -1,0 +1,34 @@
+# Example workflow for using CODY AI Code Review Bot
+# Copy this file to your repository as .github/workflows/code-review.yml
+
+name: AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  ai-code-review:
+    runs-on: ubuntu-latest
+    name: CODY AI Code Review
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Run CODY Code Review
+      uses: your-username/cody@v1  # Replace with actual marketplace path
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        llm-api-key: ${{ secrets.LLM_API_KEY }}
+        llm-base-url: 'https://api.openai.com/v1'  # Optional
+        llm-model: 'gpt-3.5-turbo'  # Optional
+        file-patterns: '**/*.ts,**/*.tsx,**/*.js,**/*.jsx'  # Optional
+        exclude-patterns: 'node_modules/**,**/*.test.*,**/*.spec.*'  # Optional
+        rules-config: |  # Optional
+          {
+            "prefer-object-literals": {
+              "enabled": true,
+              "severity": "warning"
+            }
+          }
