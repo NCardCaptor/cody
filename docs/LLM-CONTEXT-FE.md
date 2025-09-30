@@ -2238,4 +2238,3 @@ Before any code changes:
 - `PostHogProvider` - analytics and user tracking
 
 **Always use the corresponding custom hooks (`useAuth`, `usePeriod`, `useQuery`, `usePopup`, etc.) to access provider data.**
-

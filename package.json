@@ -1,5 +1,5 @@
 {
-  "name": "github-code-review-bot",
+  "name": "cody-code-oversight-and-developer-yapper",
   "version": "1.0.0",
   "description": "GitHub bot for performing code reviews using LLM and custom rules",
   "main": "dist/index.js",
@@ -13,6 +13,10 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "type-check": "tsc --noEmit",
+    "lint": "eslint src/**/*.ts tests/**/*.ts",
+    "lint:fix": "eslint src/**/*.ts tests/**/*.ts --fix",
+    "format": "prettier --write src/**/*.ts tests/**/*.ts *.js *.json *.md",
+    "format:check": "prettier --check src/**/*.ts tests/**/*.ts *.js *.json *.md",
     "eval": "npx ts-node evals/runner.ts evals/datasets/prefer-object-literals.json",
     "eval:benchmark": "npx ts-node evals/runner.ts evals/datasets/prefer-object-literals.json evals/results/benchmark-$(date +%s).json"
   },
@@ -29,13 +33,22 @@
     "express": "^4.18.2"
   },
   "devDependencies": {
+    "@eslint/js": "^9.36.0",
     "@types/babel__traverse": "^7.20.4",
     "@types/express": "^4.17.21",
     "@types/jest": "^29.5.8",
     "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.45.0",
+    "@typescript-eslint/parser": "^8.45.0",
+    "eslint": "^9.36.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-prettier": "^5.5.4",
+    "globals": "^16.4.0",
     "jest": "^29.7.0",
+    "prettier": "^3.6.2",
     "ts-node-dev": "^2.0.0",
-    "typescript": "^5.3.2"
+    "typescript": "^5.3.2",
+    "typescript-eslint": "^8.45.0"
   },
   "keywords": [
     "github",
@@ -44,6 +57,6 @@
     "llm",
     "automation"
   ],
-  "author": "Your Name",
+  "author": "CardCaptor",
   "license": "MIT"
 }

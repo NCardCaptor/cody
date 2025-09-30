@@ -32,14 +32,14 @@ jobs:
     name: CODY AI Code Review
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Run CODY Code Review
-      uses: your-username/cody@v1  # Replace with actual marketplace path
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        llm-api-key: ${{ secrets.LLM_API_KEY }}
+      - name: Run CODY Code Review
+        uses: your-username/cody@v1 # Replace with actual marketplace path
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          llm-api-key: ${{ secrets.LLM_API_KEY }}
 ```
 
 ### 2. Set Up Your LLM API Key
@@ -56,15 +56,15 @@ That's it! CODY will automatically review your pull requests and provide feedbac
 
 ## ⚙️ Configuration Options
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|---------|
-| `github-token` | GitHub token for API access | Yes | `${{ github.token }}` |
-| `llm-api-key` | API key for LLM service | Yes | - |
-| `llm-base-url` | Base URL for LLM API | No | `https://api.openai.com/v1` |
-| `llm-model` | LLM model to use | No | `gpt-3.5-turbo` |
-| `file-patterns` | Files to review (comma-separated) | No | `**/*.ts,**/*.tsx,**/*.js,**/*.jsx` |
-| `exclude-patterns` | Files to exclude (comma-separated) | No | `node_modules/**,**/*.test.*,**/*.spec.*` |
-| `rules-config` | JSON configuration for rules | No | `{}` |
+| Input              | Description                        | Required | Default                                   |
+| ------------------ | ---------------------------------- | -------- | ----------------------------------------- |
+| `github-token`     | GitHub token for API access        | Yes      | `${{ github.token }}`                     |
+| `llm-api-key`      | API key for LLM service            | Yes      | -                                         |
+| `llm-base-url`     | Base URL for LLM API               | No       | `https://api.openai.com/v1`               |
+| `llm-model`        | LLM model to use                   | No       | `gpt-3.5-turbo`                           |
+| `file-patterns`    | Files to review (comma-separated)  | No       | `**/*.ts,**/*.tsx,**/*.js,**/*.jsx`       |
+| `exclude-patterns` | Files to exclude (comma-separated) | No       | `node_modules/**,**/*.test.*,**/*.spec.*` |
+| `rules-config`     | JSON configuration for rules       | No       | `{}`                                      |
 
 ## 🎛️ Advanced Configuration
 
@@ -128,8 +128,10 @@ CODY will suggest replacing switch statements with object literals:
 ```typescript
 // ❌ CODY will flag this
 switch (status) {
-  case 'active': return 'green';
-  case 'pending': return 'yellow';
+  case 'active':
+    return 'green';
+  case 'pending':
+    return 'yellow';
 }
 
 // ✅ CODY suggests this
@@ -151,7 +153,7 @@ npm run eval:benchmark
 npm run test:rules
 ```
 
-See [`evals/README.md`](evals/README.md) for detailed EDD framework documentation.
+See [`docs/evals/README.md`](docs/evals/README.md) for detailed EDD framework documentation.
 
 ## Adding New Rules
 
@@ -165,7 +167,7 @@ See [`evals/README.md`](evals/README.md) for detailed EDD framework documentatio
    npm run eval              # EDD evaluation
    ```
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for detailed development guidance.
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for detailed development guidance.
 
 ## Architecture
 
@@ -192,6 +194,15 @@ tests/
 ├── rules/                       # Unit tests for rules
 └── [integration-tests]/
 ```
+
+## 📚 Documentation
+
+- **[Architecture Guide](docs/ARCHITECTURE.md)** - System design and development guidance
+- **[Rules Documentation](docs/rules/index.md)** - Complete rules reference and examples
+- **[Evaluation Framework](docs/evals/README.md)** - EDD methodology and testing
+- **[LLM Context Guide](docs/LLM-CONTEXT-FE.md)** - AI integration and prompting
+- **[Rule Examples](docs/evals/prefer-object-literals.md)** - Detailed rule behavior examples
+- **[ACTION-README.md](ACTION-README.md)** - GitHub Actions marketplace version (streamlined for end users)
 
 ## Development
 

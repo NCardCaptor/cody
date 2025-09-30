@@ -1,5 +1,5 @@
 import { parse } from '@babel/parser';
-import traverse from '@babel/traverse';
+import traverse, { NodePath } from '@babel/traverse';
 import * as t from '@babel/types';
 import { RuleResult, RuleViolation } from '../types';
 
@@ -13,13 +13,7 @@ export class PreferObjectLiteralsRule {
       // Parse TypeScript/JavaScript code
       const ast = parse(content, {
         sourceType: 'module',
-        plugins: [
-          'typescript',
-          'jsx',
-          'decorators-legacy',
-          'classProperties',
-          'objectRestSpread',
-        ],
+        plugins: ['typescript', 'jsx', 'decorators-legacy', 'classProperties', 'objectRestSpread'],
       });
 
       traverse(ast, {
@@ -46,20 +40,20 @@ export class PreferObjectLiteralsRule {
           }
         },
       });
-
     } catch (error) {
       console.error(`Error parsing ${filename}:`, error);
     }
 
     return {
       violations,
-      summary: violations.length > 0
-        ? `Found ${violations.length} violation(s) of prefer-object-literals rule`
-        : 'No object literal violations found',
+      summary:
+        violations.length > 0
+          ? `Found ${violations.length} violation(s) of prefer-object-literals rule`
+          : 'No object literal violations found',
     };
   }
 
-  private static checkSwitchStatement(path: any): RuleViolation | null {
+  private static checkSwitchStatement(path: NodePath<t.SwitchStatement>): RuleViolation | null {
     const node = path.node;
 
     // Check if switch statement only returns static values
@@ -73,7 +67,7 @@ export class PreferObjectLiteralsRule {
       }
 
       // Check if case only contains return statements with static values
-      const hasComplexLogic = caseNode.consequent.some((stmt: any) => {
+      const hasComplexLogic = caseNode.consequent.some((stmt: t.Statement) => {
         if (t.isReturnStatement(stmt)) {
           // Allow simple static returns
           return !PreferObjectLiteralsRule.isStaticValue(stmt.argument);
@@ -91,7 +85,8 @@ export class PreferObjectLiteralsRule {
     if (hasOnlyStaticReturns && cases.length >= 2 && hasDefaultCase) {
       return {
         rule: PreferObjectLiteralsRule.RULE_NAME,
-        message: 'Switch statement with simple value returns should be replaced with object literal',
+        message:
+          'Switch statement with simple value returns should be replaced with object literal',
         line: node.loc?.start.line || 0,
         column: node.loc?.start.column,
         severity: 'warning',
@@ -102,7 +97,7 @@ export class PreferObjectLiteralsRule {
     return null;
   }
 
-  private static checkFunction(path: any): RuleViolation | null {
+  private static checkFunction(path: NodePath<t.FunctionDeclaration>): RuleViolation | null {
     const node = path.node;
 
     // Check for getter-style function names
@@ -113,7 +108,9 @@ export class PreferObjectLiteralsRule {
     return PreferObjectLiteralsRule.checkFunctionBody(node, node.id.name);
   }
 
-  private static checkArrowFunction(path: any): RuleViolation | null {
+  private static checkArrowFunction(
+    path: NodePath<t.ArrowFunctionExpression>
+  ): RuleViolation | null {
     const parent = path.parent;
 
     // Check if arrow function is assigned to a variable with getter-style name
@@ -127,7 +124,7 @@ export class PreferObjectLiteralsRule {
     return null;
   }
 
-  private static checkFunctionBody(node: any, functionName: string): RuleViolation | null {
+  private static checkFunctionBody(node: t.Function, functionName: string): RuleViolation | null {
     // Check if function body contains simple conditional returns
     if (t.isBlockStatement(node.body)) {
       const statements = node.body.body;
@@ -138,9 +135,10 @@ export class PreferObjectLiteralsRule {
 
         if (t.isConditionalExpression(returnArg)) {
           // Check if both consequent and alternate are static values
-          if (PreferObjectLiteralsRule.isStaticValue(returnArg.consequent) &&
-              PreferObjectLiteralsRule.isStaticValue(returnArg.alternate)) {
-
+          if (
+            PreferObjectLiteralsRule.isStaticValue(returnArg.consequent) &&
+            PreferObjectLiteralsRule.isStaticValue(returnArg.alternate)
+          ) {
             return {
               rule: PreferObjectLiteralsRule.RULE_NAME,
               message: `Function '${functionName}' with simple value mapping should be replaced with object literal`,
@@ -156,9 +154,10 @@ export class PreferObjectLiteralsRule {
 
     // Check arrow function with direct conditional expression
     if (t.isConditionalExpression(node.body)) {
-      if (PreferObjectLiteralsRule.isStaticValue(node.body.consequent) &&
-          PreferObjectLiteralsRule.isStaticValue(node.body.alternate)) {
-
+      if (
+        PreferObjectLiteralsRule.isStaticValue(node.body.consequent) &&
+        PreferObjectLiteralsRule.isStaticValue(node.body.alternate)
+      ) {
         return {
           rule: PreferObjectLiteralsRule.RULE_NAME,
           message: `Function '${functionName}' with simple value mapping should be replaced with object literal`,
@@ -173,7 +172,7 @@ export class PreferObjectLiteralsRule {
     return null;
   }
 
-  private static isStaticValue(node: any): boolean {
+  private static isStaticValue(node: t.Node | null | undefined): boolean {
     return (
       t.isStringLiteral(node) ||
       t.isNumericLiteral(node) ||
@@ -181,9 +180,11 @@ export class PreferObjectLiteralsRule {
       t.isNullLiteral(node) ||
       t.isJSXElement(node) ||
       t.isTemplateLiteral(node) ||
-      (t.isObjectExpression(node) && node.properties.every((prop: any) =>
-        t.isObjectProperty(prop) && PreferObjectLiteralsRule.isStaticValue(prop.value)
-      ))
+      (t.isObjectExpression(node) &&
+        node.properties.every(
+          (prop: t.ObjectMethod | t.ObjectProperty | t.SpreadElement) =>
+            t.isObjectProperty(prop) && PreferObjectLiteralsRule.isStaticValue(prop.value)
+        ))
     );
   }
 }

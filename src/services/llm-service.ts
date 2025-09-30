@@ -81,7 +81,7 @@ ${request.code}
 \`\`\`
 
 **Rule Violations Detected:**
-${request.ruleViolations.map(violation => `- ${violation}`).join('\n')}
+${request.ruleViolations.map((violation) => `- ${violation}`).join('\n')}
 
 ${request.context ? `**Additional Context:**\n${request.context}` : ''}
 
@@ -118,8 +118,8 @@ Format your response as JSON:
     // Fallback to parsing plain text
     const lines = content.split('\n');
     const suggestions = lines
-      .filter(line => line.startsWith('- ') || line.match(/^\d+\./))
-      .map(line => line.replace(/^[-\d.]\s*/, ''));
+      .filter((line) => line.startsWith('- ') || line.match(/^\d+\./))
+      .map((line) => line.replace(/^[-\d.]\s*/, ''));
 
     return {
       suggestions: suggestions.length > 0 ? suggestions : [content],

@@ -12,7 +12,7 @@ describe('RuleRegistry', () => {
       const rules = registry.getAllRules();
 
       expect(rules.length).toBeGreaterThan(0);
-      expect(rules.some(rule => rule.name === 'prefer-object-literals')).toBe(true);
+      expect(rules.some((rule) => rule.name === 'prefer-object-literals')).toBe(true);
     });
 
     it('should get specific rule by name', () => {
@@ -38,14 +38,14 @@ describe('RuleRegistry', () => {
       const enabledRules = registry.getEnabledRules();
 
       expect(enabledRules.length).toBeGreaterThan(0);
-      expect(enabledRules.every(rule => rule.enabled)).toBe(true);
+      expect(enabledRules.every((rule) => rule.enabled)).toBe(true);
     });
 
     it('should get rules by category', () => {
       const performanceRules = registry.getRulesByCategory('performance');
 
       expect(performanceRules.length).toBeGreaterThan(0);
-      expect(performanceRules.every(rule => rule.category === 'performance')).toBe(true);
+      expect(performanceRules.every((rule) => rule.category === 'performance')).toBe(true);
     });
 
     it('should get available categories', () => {
@@ -87,8 +87,8 @@ describe('RuleRegistry', () => {
       // Run with rule disabled
       const config = {
         'prefer-object-literals': {
-          enabled: false
-        }
+          enabled: false,
+        },
       };
 
       const result = registry.runRules(code, 'test.ts', config);
@@ -107,8 +107,8 @@ describe('RuleRegistry', () => {
       const config = {
         'prefer-object-literals': {
           enabled: true,
-          severity: 'error' as const
-        }
+          severity: 'error' as const,
+        },
       };
 
       const result = registry.runRules(code, 'test.ts', config);

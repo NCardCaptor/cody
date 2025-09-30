@@ -32,14 +32,14 @@ jobs:
     name: CODY AI Code Review
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Run CODY Code Review
-      uses: your-username/cody@v1
-      with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
-        llm-api-key: ${{ secrets.LLM_API_KEY }}
+      - name: Run CODY Code Review
+        uses: your-username/cody@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          llm-api-key: ${{ secrets.LLM_API_KEY }}
 ```
 
 ### 2. Set Up Your LLM API Key
@@ -56,15 +56,15 @@ That's it! CODY will automatically review your pull requests and provide feedbac
 
 ## ⚙️ Configuration Options
 
-| Input | Description | Required | Default |
-|-------|-------------|----------|---------|
-| `github-token` | GitHub token for API access | Yes | `${{ github.token }}` |
-| `llm-api-key` | API key for LLM service | Yes | - |
-| `llm-base-url` | Base URL for LLM API | No | `https://api.openai.com/v1` |
-| `llm-model` | LLM model to use | No | `gpt-3.5-turbo` |
-| `file-patterns` | Files to review (comma-separated) | No | `**/*.ts,**/*.tsx,**/*.js,**/*.jsx` |
-| `exclude-patterns` | Files to exclude (comma-separated) | No | `node_modules/**,**/*.test.*,**/*.spec.*` |
-| `rules-config` | JSON configuration for rules | No | `{}` |
+| Input              | Description                        | Required | Default                                   |
+| ------------------ | ---------------------------------- | -------- | ----------------------------------------- |
+| `github-token`     | GitHub token for API access        | Yes      | `${{ github.token }}`                     |
+| `llm-api-key`      | API key for LLM service            | Yes      | -                                         |
+| `llm-base-url`     | Base URL for LLM API               | No       | `https://api.openai.com/v1`               |
+| `llm-model`        | LLM model to use                   | No       | `gpt-3.5-turbo`                           |
+| `file-patterns`    | Files to review (comma-separated)  | No       | `**/*.ts,**/*.tsx,**/*.js,**/*.jsx`       |
+| `exclude-patterns` | Files to exclude (comma-separated) | No       | `node_modules/**,**/*.test.*,**/*.spec.*` |
+| `rules-config`     | JSON configuration for rules       | No       | `{}`                                      |
 
 ## 🎛️ Advanced Configuration
 
@@ -127,13 +127,13 @@ Works with OpenAI-compatible APIs:
 
 ## 🏢 Why Choose CODY Over Webhooks?
 
-| Feature | CODY Action | Webhook Bots |
-|---------|-------------|-------------|
-| **Setup Complexity** | ✅ Add to workflow | ❌ Server + webhooks + secrets |
-| **Enterprise Compatible** | ✅ No webhook restrictions | ❌ May be blocked by firewalls |
-| **Maintenance** | ✅ Zero maintenance | ❌ Server management required |
-| **Scaling** | ✅ GitHub handles it | ❌ Scale your own infrastructure |
-| **Security** | ✅ Repository secrets only | ❌ Webhook secrets + server security |
+| Feature                   | CODY Action                | Webhook Bots                         |
+| ------------------------- | -------------------------- | ------------------------------------ |
+| **Setup Complexity**      | ✅ Add to workflow         | ❌ Server + webhooks + secrets       |
+| **Enterprise Compatible** | ✅ No webhook restrictions | ❌ May be blocked by firewalls       |
+| **Maintenance**           | ✅ Zero maintenance        | ❌ Server management required        |
+| **Scaling**               | ✅ GitHub handles it       | ❌ Scale your own infrastructure     |
+| **Security**              | ✅ Repository secrets only | ❌ Webhook secrets + server security |
 
 ## 🔒 Security
 
@@ -151,9 +151,9 @@ CODY will comment on your pull requests with:
 
 💡 **Suggestion**:
 const COLOR_BY_STATUS = {
-  active: 'bg-green-100 text-green-800',
-  completed: 'bg-gray-100 text-gray-800',
-  default: 'bg-gray-100 text-gray-800'
+active: 'bg-green-100 text-green-800',
+completed: 'bg-gray-100 text-gray-800',
+default: 'bg-gray-100 text-gray-800'
 } as const;
 ```
 

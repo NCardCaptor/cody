@@ -1,6 +1,6 @@
-name: 'CODY - AI Code Review Bot'
+name: 'CODY - Code Oversight and Developer Yapper'
 description: 'Automated code review using custom rules and LLM integration for TypeScript/JavaScript projects'
-author: 'CODY Team'
+author: 'CardCaptor'
 branding:
   icon: 'code'
   color: 'blue'

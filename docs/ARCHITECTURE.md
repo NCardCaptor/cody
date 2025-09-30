@@ -32,6 +32,7 @@ tests/
 ## 📋 Production Rules System
 
 ### RuleRegistry (`src/rules/registry/rule-registry.ts`)
+
 - **Purpose**: Central registry for all production rules used in PR reviews
 - **Responsibilities**:
   - Manage rule registration and configuration
@@ -40,11 +41,13 @@ tests/
   - Support rule configuration overrides
 
 ### Individual Rules (`src/rules/*.ts`)
+
 - **Purpose**: Implement specific code analysis rules
 - **Pattern**: Each rule is a class with a static `check()` method
 - **Example**: `PreferObjectLiteralsRule.check(content, filename)`
 
 ### CodeReviewService (`src/services/code-review-service.ts`)
+
 - **Purpose**: Orchestrate PR reviews using the rule registry
 - **Flow**: GitHub PR → Get files → Run rules → Post comments
 
@@ -53,16 +56,19 @@ tests/
 ### Purpose: Test and improve rule accuracy using EDD methodology
 
 ### EvalRunner (`evals/runner.ts`)
+
 - **Purpose**: Execute evaluation datasets against production rules
 - **Key Point**: Tests the SAME rules used in production PR reviews
 - **Output**: Accuracy metrics, business impact analysis
 
 ### Grading System (`evals/graders.ts`)
+
 - **Purpose**: Comprehensive scoring with business impact focus
 - **Metrics**: Precision, recall, F1 score, false positive rates
 - **Business Impact**: Development velocity, code quality estimates
 
 ### Eval Datasets (`evals/datasets/*.json`)
+
 - **Purpose**: Test cases with expected outcomes
 - **Structure**: Input code + expected violations/suggestions
 - **Source**: Real-world examples from LLM-CONTEXT-FE.md
@@ -70,6 +76,7 @@ tests/
 ## 🔄 Development Workflow
 
 ### 1. Rule Development
+
 ```bash
 # 1. Create new rule
 touch src/rules/new-rule.ts
@@ -88,11 +95,13 @@ npm run eval
 ```
 
 ### 2. Testing Layers
+
 1. **Unit Tests** (`tests/rules/`): Test rule logic in isolation
 2. **Integration Tests**: Test rule registry and service integration
 3. **Evaluation Tests** (`evals/`): Test rule performance with business metrics
 
 ### 3. CI Pipeline
+
 ```yaml
 # .github/workflows/rules-test.yml
 - Rule unit tests
@@ -108,16 +117,19 @@ npm run eval
 ## 🎯 Key Separation Benefits
 
 ### Production Reliability
+
 - **Rules are battle-tested** through comprehensive unit tests
 - **Registry handles failures gracefully** without breaking PR reviews
 - **Configuration allows quick rule disabling** if issues arise
 
 ### EDD-Driven Improvement
+
 - **Quantified rule performance** with business impact metrics
 - **Data-driven iteration** based on accuracy and false positive rates
 - **Regression prevention** through automated evaluation runs
 
 ### Scalable Architecture
+
 - **Easy rule addition** through registry pattern
 - **Consistent rule interface** for maintainability
 - **Independent testing** of rules vs evaluation framework
@@ -125,6 +137,7 @@ npm run eval
 ## 📊 Example: Adding a New Rule
 
 ### 1. Implement Rule (`src/rules/no-console-log.ts`)
+
 ```typescript
 export class NoConsoleLogRule {
   static check(content: string, filename: string): RuleResult {
@@ -134,6 +147,7 @@ export class NoConsoleLogRule {
 ```
 
 ### 2. Register Rule (`src/rules/registry/rule-registry.ts`)
+
 ```typescript
 this.registerRule({
   name: 'no-console-log',
@@ -141,11 +155,12 @@ this.registerRule({
   category: 'best-practices',
   severity: 'warning',
   enabled: true,
-  check: NoConsoleLogRule.check
+  check: NoConsoleLogRule.check,
 });
 ```
 
 ### 3. Create Tests (`tests/rules/no-console-log.test.ts`)
+
 ```typescript
 describe('NoConsoleLogRule', () => {
   it('should detect console.log statements', () => {
@@ -156,6 +171,7 @@ describe('NoConsoleLogRule', () => {
 ```
 
 ### 4. Create Eval Dataset (`evals/datasets/no-console-log.json`)
+
 ```json
 [
   {
@@ -168,6 +184,7 @@ describe('NoConsoleLogRule', () => {
 ```
 
 ### 5. Rule is Now Available
+
 - ✅ **Production**: Used in all PR reviews automatically
 - ✅ **Testing**: Unit tests validate rule logic
 - ✅ **Evaluation**: EDD framework tracks performance
@@ -176,16 +193,19 @@ describe('NoConsoleLogRule', () => {
 ## 🚀 Benefits of This Architecture
 
 ### For Rule Authors
+
 - **Clear development path**: Implement → Test → Evaluate → Deploy
 - **Immediate feedback**: Unit tests catch logic errors early
 - **Performance visibility**: EDD shows real-world rule effectiveness
 
 ### For System Reliability
+
 - **Fault isolation**: Rule failures don't break entire system
 - **Quick recovery**: Rules can be disabled via configuration
 - **Gradual rollout**: New rules can be tested before full deployment
 
 ### for Continuous Improvement
+
 - **Data-driven decisions**: Metrics guide rule improvements
 - **Business impact tracking**: Connect code quality to development velocity
 - **Regression prevention**: Automated checks prevent performance degradation

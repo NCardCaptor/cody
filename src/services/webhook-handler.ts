@@ -1,5 +1,6 @@
 import { CodeReviewService } from './code-review-service';
 import { PullRequestContext } from '../types';
+import type { PullRequestOpenedEvent, PullRequestSynchronizeEvent } from '@octokit/webhooks-types';
 
 export class WebhookHandler {
   private codeReviewService: CodeReviewService;
@@ -8,21 +9,23 @@ export class WebhookHandler {
     this.codeReviewService = codeReviewService;
   }
 
-  public async handlePullRequestOpened(event: any): Promise<void> {
+  public async handlePullRequestOpened(event: PullRequestOpenedEvent): Promise<void> {
     console.log('📥 Pull request opened:', event.payload.pull_request.html_url);
 
     const context = this.extractPullRequestContext(event);
     await this.codeReviewService.reviewPullRequest(context);
   }
 
-  public async handlePullRequestSynchronized(event: any): Promise<void> {
+  public async handlePullRequestSynchronized(event: PullRequestSynchronizeEvent): Promise<void> {
     console.log('🔄 Pull request synchronized:', event.payload.pull_request.html_url);
 
     const context = this.extractPullRequestContext(event);
     await this.codeReviewService.reviewPullRequest(context);
   }
 
-  private extractPullRequestContext(event: any): PullRequestContext {
+  private extractPullRequestContext(
+    event: PullRequestOpenedEvent | PullRequestSynchronizeEvent
+  ): PullRequestContext {
     const payload = event.payload;
 
     return {

@@ -1,6 +1,6 @@
 import { Octokit } from '@octokit/rest';
 import { RuleRegistry, RuleConfig } from '../rules/registry/rule-registry';
-import { LLMService, LLMReviewRequest } from './llm-service';
+import { LLMService, LLMReviewRequest, LLMReviewResponse } from './llm-service';
 import { CodeReviewComment, FileChange, PullRequestContext, RuleResult } from '../types';
 
 export class CodeReviewService {
@@ -19,8 +19,8 @@ export class CodeReviewService {
   }
 
   public setFilePatterns(includePatterns: string[], excludePatterns: string[]): void {
-    this.filePatterns = includePatterns.filter(p => p.trim().length > 0);
-    this.excludePatterns = excludePatterns.filter(p => p.trim().length > 0);
+    this.filePatterns = includePatterns.filter((p) => p.trim().length > 0);
+    this.excludePatterns = excludePatterns.filter((p) => p.trim().length > 0);
   }
 
   public async reviewPullRequest(context: PullRequestContext): Promise<void> {
@@ -51,14 +51,17 @@ export class CodeReviewService {
       } else {
         console.log('✅ No issues found in this PR');
       }
-
     } catch (error) {
       console.error('Error reviewing pull request:', error);
       throw error;
     }
   }
 
-  public async reviewFile(file: FileChange, context?: PullRequestContext, fileContent?: string): Promise<CodeReviewComment[]> {
+  public async reviewFile(
+    file: FileChange,
+    context?: PullRequestContext,
+    fileContent?: string
+  ): Promise<CodeReviewComment[]> {
     console.log(`📁 Reviewing file: ${file.filename}`);
 
     const comments: CodeReviewComment[] = [];
@@ -107,7 +110,6 @@ export class CodeReviewService {
         const llmComments = await this.getLLMReview(content, file.filename, [ruleResult]);
         comments.push(...llmComments);
       }
-
     } catch (error) {
       console.error(`Error reviewing file ${file.filename}:`, error);
     }
@@ -115,20 +117,24 @@ export class CodeReviewService {
     return comments;
   }
 
-
-  private async getLLMReview(content: string, filename: string, ruleResults: RuleResult[]): Promise<CodeReviewComment[]> {
+  private async getLLMReview(
+    content: string,
+    filename: string,
+    ruleResults: RuleResult[]
+  ): Promise<CodeReviewComment[]> {
     const comments: CodeReviewComment[] = [];
 
     try {
-      const violations = ruleResults.flatMap(result =>
-        result.violations.map(v => `${v.rule}: ${v.message}`)
+      const violations = ruleResults.flatMap((result) =>
+        result.violations.map((v) => `${v.rule}: ${v.message}`)
       );
 
       const llmRequest: LLMReviewRequest = {
         code: content,
         filename,
         ruleViolations: violations,
-        context: 'This is a code review for a GitHub pull request. Focus on the detected rule violations and provide constructive feedback.',
+        context:
+          'This is a code review for a GitHub pull request. Focus on the detected rule violations and provide constructive feedback.',
       };
 
       const llmResponse = await this.llmService.reviewCode(llmRequest);
@@ -143,7 +149,6 @@ export class CodeReviewService {
           rule: 'llm-review',
         });
       }
-
     } catch (error) {
       console.error('Error getting LLM review:', error);
     }
@@ -161,7 +166,7 @@ export class CodeReviewService {
     return comment;
   }
 
-  private formatLLMComment(response: any): string {
+  private formatLLMComment(response: LLMReviewResponse): string {
     let comment = '🤖 **AI Code Review**\n\n';
 
     if (response.suggestions && response.suggestions.length > 0) {
@@ -180,13 +185,16 @@ export class CodeReviewService {
     return comment;
   }
 
-  private async postReviewComments(comments: CodeReviewComment[], context: PullRequestContext): Promise<void> {
+  private async postReviewComments(
+    comments: CodeReviewComment[],
+    context: PullRequestContext
+  ): Promise<void> {
     const review = {
       owner: context.owner,
       repo: context.repo,
       pull_number: context.pull_number,
       event: 'COMMENT' as const,
-      comments: comments.map(comment => ({
+      comments: comments.map((comment) => ({
         path: comment.path,
         line: comment.line,
         body: comment.body,
@@ -222,9 +230,9 @@ export class CodeReviewService {
   private matchesPattern(filename: string, pattern: string): boolean {
     // Convert glob pattern to regex for simple matching
     const regexPattern = pattern
-      .replace(/\*\*/g, '.*')  // ** matches any directory
+      .replace(/\*\*/g, '.*') // ** matches any directory
       .replace(/\*/g, '[^/]*') // * matches any file/dir name
-      .replace(/\./g, '\\.');   // Escape dots
+      .replace(/\./g, '\\.'); // Escape dots
 
     const regex = new RegExp(`^${regexPattern}$`);
     return regex.test(filename);
