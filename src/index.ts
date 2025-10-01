@@ -30,8 +30,12 @@ const codeReviewService = new CodeReviewService(process.env.GITHUB_TOKEN!, new L
 const webhookHandler = new WebhookHandler(codeReviewService);
 
 // Webhook event handlers
-webhooks.on('pull_request.opened', webhookHandler.handlePullRequestOpened.bind(webhookHandler));
-webhooks.on('pull_request.synchronize', webhookHandler.handlePullRequestSynchronized.bind(webhookHandler));
+webhooks.on('pull_request.opened', async (event) => {
+  await webhookHandler.handlePullRequestOpened(event as any);
+});
+webhooks.on('pull_request.synchronize', async (event) => {
+  await webhookHandler.handlePullRequestSynchronized(event as any);
+});
 
 // Express middleware
 app.use(express.json());

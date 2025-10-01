@@ -1,0 +1,55 @@
+# Example workflow for using CODY in your repository
+# Copy this to .github/workflows/cody-review.yml in your project
+
+name: CODY AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main, master, develop]
+
+jobs:
+  ai-code-review:
+    runs-on: ubuntu-latest
+    name: CODY AI Code Review
+
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run CODY Code Review
+        uses: cardcaptor/cody@v1  # Replace with your actual repository path
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          llm-api-key: ${{ secrets.LLM_API_KEY }}
+          # Optional: Customize LLM settings
+          llm-base-url: 'https://api.openai.com/v1'
+          llm-model: 'gpt-3.5-turbo'
+          # Optional: Customize file patterns
+          file-patterns: '**/*.ts,**/*.tsx,**/*.js,**/*.jsx'
+          exclude-patterns: 'node_modules/**,**/*.test.*,**/*.spec.*,dist/**,build/**'
+          # Optional: Configure rules
+          rules-config: |
+            {
+              "prefer-object-literals": {
+                "enabled": true,
+                "severity": "warning"
+              }
+            }
+
+# Required secrets to add to your repository:
+# - LLM_API_KEY: Your OpenAI API key (or compatible LLM service key)
+#
+# Setup instructions:
+# 1. Go to your repository Settings → Secrets and variables → Actions
+# 2. Click "New repository secret"
+# 3. Add LLM_API_KEY with your OpenAI API key
+# 4. Save this file as .github/workflows/cody-review.yml
+# 5. Create a pull request to test!

@@ -1,0 +1,39 @@
+name: CODY AI Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+    branches: [main, master, develop]
+
+jobs:
+  cody-review:
+    runs-on: ubuntu-latest
+    name: AI Code Review
+
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run CODY Code Review
+        uses: ./  # Use the local action (for testing)
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          llm-api-key: ${{ secrets.LLM_API_KEY }}
+          llm-base-url: 'https://api.openai.com/v1'
+          llm-model: 'gpt-3.5-turbo'
+          file-patterns: '**/*.ts,**/*.tsx,**/*.js,**/*.jsx'
+          exclude-patterns: 'node_modules/**,**/*.test.*,**/*.spec.*,dist/**,build/**'
+          rules-config: |
+            {
+              "prefer-object-literals": {
+                "enabled": true,
+                "severity": "warning"
+              }
+            }

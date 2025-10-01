@@ -10,14 +10,14 @@ export class WebhookHandler {
   }
 
   public async handlePullRequestOpened(event: PullRequestOpenedEvent): Promise<void> {
-    console.log('📥 Pull request opened:', event.payload.pull_request.html_url);
+    console.log('📥 Pull request opened:', event.pull_request.html_url);
 
     const context = this.extractPullRequestContext(event);
     await this.codeReviewService.reviewPullRequest(context);
   }
 
   public async handlePullRequestSynchronized(event: PullRequestSynchronizeEvent): Promise<void> {
-    console.log('🔄 Pull request synchronized:', event.payload.pull_request.html_url);
+    console.log('🔄 Pull request synchronized:', event.pull_request.html_url);
 
     const context = this.extractPullRequestContext(event);
     await this.codeReviewService.reviewPullRequest(context);
@@ -26,14 +26,13 @@ export class WebhookHandler {
   private extractPullRequestContext(
     event: PullRequestOpenedEvent | PullRequestSynchronizeEvent
   ): PullRequestContext {
-    const payload = event.payload;
 
     return {
-      owner: payload.repository.owner.login,
-      repo: payload.repository.name,
-      pull_number: payload.pull_request.number,
-      head_sha: payload.pull_request.head.sha,
-      base_sha: payload.pull_request.base.sha,
+      owner: event.repository.owner.login,
+      repo: event.repository.name,
+      pull_number: event.pull_request.number,
+      head_sha: event.pull_request.head.sha,
+      base_sha: event.pull_request.base.sha,
     };
   }
 }
